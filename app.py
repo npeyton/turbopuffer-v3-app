@@ -27,18 +27,20 @@ DOTTED_SVG = (
     "%3C/svg%3E"
 )
 PANELS = ["Full-text search", "Order by", "Aggregation", "Vector search"]
-GAIN_PANELS = ["Full-text search", "Order by", "Aggregation"]  # the "big gains" group
 
 
 st.html(f"""<style>
-h1, h2, h3, h4, [data-testid="stMetricValue"] {{ color: {TP_NAVY} !important; }}
-[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] *,
-[data-testid="stMetricLabel"], [data-testid="stMetricLabel"] * {{ color: {TP_GREY} !important; }}
-/* Smaller headings, a few steps below Streamlit's defaults, so the page feels less crowded. */
-h1 {{ font-size: 1.9rem !important; }}   /* page title, was 2.75rem */
-h3 {{ font-size: 1.2rem !important; }}   /* subheading + section headings, was 1.75rem */
-h4 {{ font-size: 1.05rem !important; }}  /* headline sentence, was 1.5rem */
-[data-testid="stMetricValue"] {{ font-size: 1.5rem !important; }}  /* tile numbers, was 2.25rem */
+h1 {{ color: {TP_NAVY} !important; font-size: 1.9rem !important; }}  /* page title, Streamlit default 2.75rem */
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] * {{ color: {TP_GREY} !important; }}
+
+/* Orange pill buttons like turbopuffer.com's: query-type group buttons and the cache-state switch. */
+:is(.st-key-group_filter, .st-key-cache_filter) button {{
+    border: 1px solid {TP_ORANGE_TEXT} !important; color: {TP_ORANGE_TEXT} !important;
+    background: #fff !important;
+}}
+:is(.st-key-group_filter, .st-key-cache_filter) button:hover {{ background: #ffedd5 !important; }}  /* pale orange */
+:is(.st-key-group_filter, .st-key-cache_filter) button[data-selected="true"] {{ background: {TP_ORANGE} !important; }}
+:is(.st-key-group_filter, .st-key-cache_filter) button * {{ color: inherit !important; }}
 
 /* turbopuffer.com "card" box (as on their cost calculator): square 2px dark-blue border, a dotted
    shadow offset 8px down-right, and an optional title sitting in the top border.
@@ -162,21 +164,13 @@ per_test = df.groupby("benchmark").agg(
     worst_ms=("v3_p90_ms", "max"),
     v2_ms=("v2_p90_ms", "first"),
 )
-# Category totals: add up each test's time in that category.
-per_cat = per_test.groupby("category")[["start_ms", "latest_ms", "v2_ms"]].sum()
 
 
 def pct(new, old):
     return new / old - 1
 
 
-# ---------- 2. Headline ----------
-total_start, total_latest = per_test.start_ms.sum(), per_test.latest_ms.sum()
-gain_start = per_cat.loc[GAIN_PANELS, "start_ms"].sum()
-gain_latest = per_cat.loc[GAIN_PANELS, "latest_ms"].sum()
-vec = per_cat.loc["Vector search"]
-
-# ---------- Top bar, like turbopuffer.com's navy nav (logo from static/, served by Streamlit) ----------
+# ---------- 2. Top bar, like turbopuffer.com's navy nav (logo from static/, served by Streamlit) ----------
 # Pufferfish: 11-frame sprite sheet made from the pixel-art GIF (transparent background).
 # It puffs once on page load, then again only when you hover over it.
 PUFF_MS = [500, 300, 200, 200, 200, 100, 500, 400, 200, 200, 200]  # per-frame times from the GIF
@@ -252,7 +246,7 @@ with st.container(key="contact_cta"):
     )
 st.write("")  # space before the first box
 
-# ---------- 2b. Summary: average query time per night ----------
+# ---------- 3. Summary: average query time per night ----------
 # Simple mean of v3 p90 across every benchmark that ran that night.
 nightly = df.groupby("date").agg(avg_ms=("v3_p90_ms", "mean"), n=("benchmark", "count")).reset_index()
 
@@ -295,11 +289,11 @@ with st.container(key="tpbox_avg"):  # turbopuffer-style box, title in the borde
     with st.container(key="avg_chart"):
         st.plotly_chart(avg_fig, width="stretch", config={"displayModeBar": False})
 
-# ---------- 3. Per query type: average latest v3 p90 vs. average v2 p90 ----------
+# ---------- 4. Latency by query type: one line per test, actual v3 ms (like turbopuffer.com/v3) ----------
+# Per query type: average latest v3 p90 vs. average v2 p90.
 # Average across the query type's tests; improvement = v2 avg ÷ v3 avg (shown in the chart box).
 cat_avg = per_test.groupby("category")[["latest_ms", "v2_ms"]].mean()
 
-# ---------- 4. The chart: one line per test, actual v3 ms (layout like turbopuffer.com/v3) ----------
 # Line colors per test, taken from the chart on turbopuffer.com/v3.
 BENCH_COLORS = {
     "Count, grouped (hot)": "#56b4e9",
@@ -315,17 +309,6 @@ BENCH_COLORS = {
     "Order by attribute (hot)": "#eda100",
 }
 
-# Group buttons, styled like turbopuffer.com's orange buttons
-st.html(f"""<style>
-.st-key-group_filter button {{
-    border: 1px solid {TP_ORANGE_TEXT} !important; color: {TP_ORANGE_TEXT} !important;
-    background: #fff !important;
-}}
-.st-key-group_filter button:hover {{ background: #ffedd5 !important; }}  /* pale orange, from turbopuffer's "hot" tag */
-.st-key-group_filter button[data-selected="true"] {{ background: {TP_ORANGE} !important; }}
-.st-key-group_filter button * {{ color: inherit !important; }}
-</style>""")
-
 # Title, group buttons and chart share one turbopuffer-style box (re-entered below with `with`).
 latency_box = st.container(key="tpbox_latency")
 with latency_box:
@@ -338,7 +321,6 @@ with latency_box:
 if not st.session_state.get("group_filter"):
     st.session_state["group_filter"] = "Full-text search"
 group = controls.pills("Group", PANELS, selection_mode="single", key="group_filter")
-groups = [group]
 
 # Small stat card for the picked query type; changes with the group buttons.
 c = cat_avg.loc[group]
@@ -353,7 +335,7 @@ with stat_slot:
 
 # Tests in the picked group, biggest latest win over v2 first.
 by_speedup = (per_test.v2_ms / per_test.latest_ms).sort_values(ascending=False)
-shown = [name for name in by_speedup.index if per_test.loc[name, "category"] in groups]
+shown = [name for name in by_speedup.index if per_test.loc[name, "category"] == group]
 
 fig = go.Figure()
 for name in shown:
@@ -361,7 +343,6 @@ for name in shown:
     fig.add_trace(go.Scatter(
         x=s.date, y=s.v3_p90_ms, mode="lines", name=name,
         line=dict(color=BENCH_COLORS.get(name, TP_GREY), width=2),
-        customdata=s[["v2_p90_ms"]],
         hovertemplate="%{x|%b %-d, %Y}<br>v3 %{y:,.1f} ms" f"<extra>{name}</extra>",
     ))
 
@@ -385,17 +366,9 @@ with latency_box:
         )
     st.plotly_chart(fig, width="stretch")
 
+# ---------- 5. Summary table and expanders ----------
 # Fixed summary table (like turbopuffer.com/v3): latest night vs. v2, filtered by cache.
-# Hot / Cold switch, styled like the group buttons: just hot, just cold, or both (both on load).
-st.html(f"""<style>
-.st-key-cache_filter button {{
-    border: 1px solid {TP_ORANGE_TEXT} !important; color: {TP_ORANGE_TEXT} !important;
-    background: #fff !important;
-}}
-.st-key-cache_filter button:hover {{ background: #ffedd5 !important; }}
-.st-key-cache_filter button[data-selected="true"] {{ background: {TP_ORANGE} !important; }}
-.st-key-cache_filter button * {{ color: inherit !important; }}
-</style>""")
+# Hot / Cold switch: just hot, just cold, or both (both on load).
 if not st.session_state.get("cache_filter"):  # unticking both goes back to both
     st.session_state["cache_filter"] = ["Hot", "Cold"]
 caches = st.segmented_control("Cache state", ["Hot", "Cold"], selection_mode="multi", key="cache_filter")
@@ -413,18 +386,6 @@ tp_table(
     # green when v3 beats v2 (speedup above 1×), as on turbopuffer.com/v3
     cell_style=lambda c, v: (f"color: {'#15803d' if float(v[:-1]) > 1 else TP_GREY}" if c == "Speedup" else ""),
 )
-
-table = pd.DataFrame({
-    "Benchmark": per_test.index,
-    "Category": per_test.category,
-    "First night": per_test.first_date.dt.strftime("%b %d"),
-    "Start (ms)": per_test.start_ms.map("{:,.1f}".format),
-    "Worst night (ms)": per_test.worst_ms.map("{:,.1f}".format),
-    "Latest (ms)": per_test.latest_ms.map("{:,.1f}".format),
-    "Change vs. first night": pct(per_test.latest_ms, per_test.start_ms).map("{:+.0%}".format),
-    "v2 (ms)": per_test.v2_ms.map("{:,.1f}".format),
-    "Latest vs. v2": pct(per_test.latest_ms, per_test.v2_ms).map("{:+.0%}".format),
-})
 
 with st.expander("Benchmark methodology"):
     # Text from turbopuffer.com/v3's "Benchmark methodology" section, kept in methodology.md.
@@ -457,6 +418,17 @@ with st.expander("Dev log"):
     )
 
 with st.expander("Every benchmark: first night vs. latest"):
+    table = pd.DataFrame({
+        "Benchmark": per_test.index,
+        "Category": per_test.category,
+        "First night": per_test.first_date.dt.strftime("%b %d"),
+        "Start (ms)": per_test.start_ms.map("{:,.1f}".format),
+        "Worst night (ms)": per_test.worst_ms.map("{:,.1f}".format),
+        "Latest (ms)": per_test.latest_ms.map("{:,.1f}".format),
+        "Change vs. first night": pct(per_test.latest_ms, per_test.start_ms).map("{:+.0%}".format),
+        "v2 (ms)": per_test.v2_ms.map("{:,.1f}".format),
+        "Latest vs. v2": pct(per_test.latest_ms, per_test.v2_ms).map("{:+.0%}".format),
+    })
     order = per_test.sort_values(["category", "start_ms"], ascending=[True, False]).index
     tp_table(table.loc[order], num_cols={"Start (ms)", "Worst night (ms)", "Latest (ms)",
                                          "Change vs. first night", "v2 (ms)", "Latest vs. v2"})
