@@ -1,0 +1,17 @@
+[server]
+# Serves ./static at /app/static so the theme can load the font file.
+enableStaticServing = true
+
+[theme]
+# Always light, regardless of the viewer's OS / browser setting.
+base = "light"
+# turbopuffer.com's own typeface (body and headings), downloaded from turbopuffer.com.
+font = "Puffer Text, monospace"
+headingFont = "Puffer Text, monospace"
+codeFont = "Puffer Text, monospace"
+
+[[theme.fontFaces]]
+family = "Puffer Text"
+url = "app/static/fonts/puffer-text.woff2"
+weight = "100 800"
+style = "normal"

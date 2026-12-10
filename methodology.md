@@ -1,0 +1,5 @@
+The charts show v3 p90 latency in milliseconds for each query type, night by night: lower is faster. Each query type has a single v2 (production) p90 to compare against. The dotted Benchmark (v2) line in the top chart is the average of those v2 numbers, and the speedup in the table is v2 p90 divided by v3 p90 on the latest night. Above 1x, v3 is faster.
+
+Test namespaces live in gcp-us-central1 and hold 10 million documents. A c4a-highmem-32 in us-central1-c sends 8 queries per second for 10 minutes. Hot runs wait until the cache reaches a 100% hit ratio. Cold runs send queries with the cache disabled.
+
+Vector workloads use 1024-dimensional Cohere embed-multilingual-v3 embeddings from the [Cohere Wikipedia dataset](https://huggingface.co/datasets/Cohere/wikipedia-2023-11-embed-multilingual-v3). Full-text workloads use [MS MARCO](https://huggingface.co/datasets/Cohere/msmarco-v2.1-embed-english-v3), with 1024-dimensional Cohere embed-english-v3 embeddings for the vector query. Attribute ordering uses synthetic documents with a numeric popularity attribute and 100 category values.
