@@ -71,7 +71,7 @@ It's simple to understand and makes for a powerful visual: average query time fa
 |---|---|
 | **Data reconstruction** | The speedup-multiple y-axis was a main point of confusion, so I needed the raw data. I built a new CSV by backing out the raw values from the multiples, using the final v3 p90 figure to find each date's nightly test result in ms. That let me show query times falling over time more effectively. |
 | **Streamlit** | I chose a Streamlit web app for its simple, interactive data visualization. It's also remarkably easy to deploy. |
-| **Formatting** | I matched the website by including all of the classic turbopuffer colors, fonts, and formatting, and by building my own versions of the turbopuffer tables, boxes, and shadows. I also made a puffer GIF that I'm pretty stoked on.<img width="432" height="768" alt="9a80d1f2-fcfe-4cb5-844a-6254148d2f5d" src="https://github.com/user-attachments/assets/4ba7f07a-80bf-4896-907f-2d3fd53a7277" />
+| **Formatting** | I matched the website by including all of the classic turbopuffer colors, fonts, and formatting, and by building my own versions of the turbopuffer tables, boxes, and shadows. I also made a puffer GIF that I'm pretty stoked on.<img width="50" height="100" alt="9a80d1f2-fcfe-4cb5-844a-6254148d2f5d" src="https://github.com/user-attachments/assets/4ba7f07a-80bf-4896-907f-2d3fd53a7277" />
  |
 | **Assembling graphs** | I manipulated the data with **pandas** DataFrames and created the visualizations with **Plotly**. |
 | **Deployment** | Published to **GitHub** and hosted on **Streamlit Community Cloud**. |
