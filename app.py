@@ -151,7 +151,6 @@ def style_axes(fig):
 def load() -> pd.DataFrame:
     return pd.read_csv(DATA, parse_dates=["date"]).sort_values("date")
 
-
 # dataframes, one raw, one with a per test grouping, one per category. 
 df = load()
 
@@ -279,8 +278,7 @@ avg_fig.update_layout(
     legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
 )
 
-# Keep this summary chart simple: no zoom/pan (axes fixed), no Plotly toolbar,
-# and no Streamlit fullscreen button. Hover readouts and legend clicks still work.
+#top chart 
 avg_fig.update_xaxes(fixedrange=True)
 avg_fig.update_yaxes(fixedrange=True)
 st.html("""<style>.st-key-avg_chart [data-testid="stElementToolbar"] { display: none !important; }</style>""")
@@ -305,9 +303,10 @@ BENCH_COLORS = {
     "Count (hot)": "#8626c0",
     "Count, filtered (hot)": "#9c5b16",
     "Full-text search (hot)": "#eb6834",
-    "Vector search (cold)": "#008300",
+    "Vector search (cold)": "#1baf7a",
     "Order by attribute (hot)": "#eda100",
 }
+
 
 # Title, group buttons and chart share one turbopuffer-style box (re-entered below with `with`).
 latency_box = st.container(key="tpbox_latency")
@@ -327,7 +326,7 @@ c = cat_avg.loc[group]
 with stat_slot:
     st.html(
         f'<div class="tp-card tp-stat">'
-        f'<div class="tp-stat-label">Latency improvement</div>'
+        f'<div class="tp-stat-label">Latency improvement v. v2</div>'
         f'<div class="tp-stat-value">{c.v2_ms / c.latest_ms:.2f}×</div>'
         f'<div class="tp-stat-detail">avg {c.latest_ms:,.0f} ms vs. {c.v2_ms:,.0f} ms v2</div>'
         f'</div>'
