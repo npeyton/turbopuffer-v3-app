@@ -77,6 +77,7 @@ It's simple to understand and makes for a powerful visual: average query time fa
 | **Deployment** | Published to **GitHub** and hosted on **Streamlit Community Cloud**. |
 
 <img width="120" height="200" alt="9a80d1f2-fcfe-4cb5-844a-6254148d2f5d" src="https://github.com/user-attachments/assets/4ba7f07a-80bf-4896-907f-2d3fd53a7277" />
+
 ### Extras
 
 - Benchmark methodology
